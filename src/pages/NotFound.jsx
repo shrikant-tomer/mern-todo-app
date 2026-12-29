@@ -2,38 +2,62 @@ import { Link } from "react-router-dom";
 
 const NotFound = () => {
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-linear-to-br from-slate-100 via-blue-100 to-indigo-200 px-6">
-      <div className="w-full max-w-2xl rounded-3xl border border-white/30 bg-white/80 p-10 text-center shadow-2xl backdrop-blur-xl">
-        <h1 className="text-8xl font-extrabold text-blue-600">404</h1>
+    <main className="relative flex min-h-[calc(100vh-5rem)] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 px-4 py-12">
+      {/* Background decorations */}
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-blue-300/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-indigo-300/30 blur-3xl" />
 
-        <h2 className="mt-4 text-3xl font-bold text-slate-800">
-          Oops! Page Not Found
-        </h2>
+      <div className="relative w-full max-w-2xl rounded-3xl border border-white/70 bg-white/90 p-8 text-center shadow-2xl shadow-blue-900/10 backdrop-blur-xl sm:p-12">
+        {/* 404 illustration */}
+        <div className="relative mx-auto mb-6 flex h-36 w-64 items-center justify-center">
+          <span className="text-8xl font-black tracking-tighter text-blue-100 sm:text-9xl">
+            404
+          </span>
 
-        <p className="mx-auto mt-4 max-w-lg text-lg text-slate-600">
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-2xl border border-blue-100 bg-white px-5 py-3 text-5xl shadow-xl">
+              🔍
+            </span>
+          </div>
+        </div>
+
+        <span className="inline-flex items-center rounded-full bg-blue-50 px-4 py-2 text-xs font-bold tracking-widest text-blue-700">
+          PAGE NOT FOUND
+        </span>
+
+        <h1 className="mt-5 text-3xl font-extrabold text-slate-800 sm:text-4xl">
+          Oops! Lost Your Way?
+        </h1>
+
+        <p className="mx-auto mt-4 max-w-md text-base leading-7 text-slate-500">
           The page you're looking for doesn't exist or may have been moved.
-          Don't worry, you can always return to the home page.
+          Let's get you back on track and keep your day productive!
         </p>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-4">
+        {/* Navigation buttons */}
+        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             to="/"
-            className="rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 px-8 py-3 text-lg font-semibold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-2xl"
+            className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-3.5 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
           >
-            🏠 Home
+            🏠 Back to Home
           </Link>
 
           <Link
             to="/all"
-            className="rounded-xl border-2 border-blue-600 bg-white px-8 py-3 text-lg font-semibold text-blue-600 transition duration-300 hover:bg-blue-600 hover:text-white"
+            className="rounded-xl border border-blue-200 bg-white px-8 py-3.5 font-semibold text-blue-700 transition-all duration-300 hover:-translate-y-1 hover:border-blue-500 hover:bg-blue-50"
           >
-            📋 All Todos
+            📋 View All Tasks
           </Link>
         </div>
 
-        <div className="mt-10 text-7xl">🚧</div>
+        <div className="mt-10 border-t border-slate-100 pt-6">
+          <p className="text-sm font-medium text-slate-400">
+            TodoManager · Stay Productive
+          </p>
+        </div>
       </div>
-    </div>
+    </main>
   );
 };
 

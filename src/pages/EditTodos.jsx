@@ -1,6 +1,7 @@
 import api from "../api/axiosInstance";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const EditTodos = () => {
   const { id } = useParams();
@@ -14,6 +15,15 @@ const EditTodos = () => {
 
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const today = new Date();
+
+  const minDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
 
   useEffect(() => {
     const getTodo = async () => {
@@ -21,13 +31,13 @@ const EditTodos = () => {
         const { data } = await api.get(`/todos/${id}`);
 
         setTodo({
-          title: data.title,
-          description: data.description,
-          dueDate: data.dueDate,
+          title: data.title || "",
+          description: data.description || "",
+          dueDate: data.dueDate ? data.dueDate.split("T")[0] : "",
         });
       } catch (error) {
         console.error("Fetch Todo Error:", error);
-        alert("Unable to fetch todo ❌");
+        toast.error("Unable to fetch todo. Please try again.");
         navigate("/all");
       } finally {
         setLoading(false);
@@ -42,15 +52,39 @@ const EditTodos = () => {
       ...prev,
       [name]: value,
     }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (!todo.title.trim()) {
+      newErrors.title = "Task title is required.";
+    }
+
+    if (!todo.description.trim()) {
+      newErrors.description = "Description is required.";
+    }
+
+    if (!todo.dueDate) {
+      newErrors.dueDate = "Please select a due date.";
+    } else if (todo.dueDate < minDate) {
+      newErrors.dueDate = "Due date cannot be in the past.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!todo.title.trim() || !todo.description.trim() || !todo.dueDate) {
-      alert("Please fill all fields.");
-      return;
-    }
+    if (!validateForm()) return;
 
     try {
       setUpdating(true);
@@ -61,11 +95,11 @@ const EditTodos = () => {
         dueDate: todo.dueDate,
       });
 
-      alert("Todo Updated Successfully ✅");
+      toast.success("Todo updated successfully!");
       navigate("/all");
     } catch (error) {
       console.error("Update Todo Error:", error);
-      alert("Unable to update todo ❌");
+      toast.error("Unable to update todo. Please try again.");
     } finally {
       setUpdating(false);
     }
@@ -73,80 +107,177 @@ const EditTodos = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-linear-to-br from-slate-100 via-blue-100 to-indigo-200">
-        <h1 className="text-2xl font-semibold text-slate-700">
-          Loading Todo...
-        </h1>
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+          <p className="mt-4 text-lg font-semibold text-slate-700">
+            Loading your task...
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-linear-to-br from-slate-100 via-blue-100 to-indigo-200 px-4">
-      <div className="w-full max-w-md rounded-3xl border border-white/30 bg-white/80 p-8 shadow-2xl backdrop-blur-xl">
-        <div className="mb-6 text-center">
-          <h1 className="text-3xl font-bold text-slate-800">Edit Todo</h1>
+    <main className="relative flex min-h-[calc(100vh-5rem)] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 px-4 py-12">
+      <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-blue-300/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-indigo-300/30 blur-3xl" />
 
-          <p className="mt-2 text-sm text-slate-500">
-            Update your task details
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-white/70 bg-white/90 shadow-2xl shadow-blue-900/10 backdrop-blur-xl">
+        <div className="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 px-8 py-10 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 text-3xl shadow-lg backdrop-blur">
+            ✏️
+          </div>
+
+          <h1 className="mt-5 text-3xl font-extrabold text-white">
+            Edit Your Task
+          </h1>
+
+          <p className="mt-3 text-sm text-blue-100">
+            Make changes to your task and keep moving forward.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-6 p-6 sm:p-10"
+        >
+          {/* Title */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Title
+            <label
+              htmlFor="title"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Task Title *
             </label>
 
             <input
+              id="title"
               type="text"
               name="title"
-              placeholder="Enter title..."
+              maxLength={100}
+              placeholder="What needs to be done?"
               value={todo.title}
               onChange={handleChange}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-700 shadow-sm outline-none transition-all duration-300 placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-200"
+              aria-invalid={!!errors.title}
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:ring-4 ${
+                errors.title
+                  ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                  : "border-slate-300 focus:border-blue-500 focus:ring-blue-100"
+              }`}
             />
+
+            <div className="mt-2 flex items-center justify-between">
+              {errors.title ? (
+                <p className="text-sm text-red-600">{errors.title}</p>
+              ) : (
+                <p className="text-xs text-slate-400">
+                  Give your task a clear title.
+                </p>
+              )}
+
+              <span className="text-xs text-slate-400">
+                {todo.title.length}/100
+              </span>
+            </div>
           </div>
 
+          {/* Description */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Description
+            <label
+              htmlFor="description"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Description *
             </label>
 
             <textarea
+              id="description"
               name="description"
-              rows="3"
-              placeholder="Write task description..."
+              rows={4}
+              maxLength={500}
+              placeholder="Add details about your task..."
               value={todo.description}
               onChange={handleChange}
-              className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-700 shadow-sm outline-none transition-all duration-300 placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-200"
+              aria-invalid={!!errors.description}
+              className={`w-full resize-none rounded-xl border bg-white px-4 py-3 text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:ring-4 ${
+                errors.description
+                  ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                  : "border-slate-300 focus:border-blue-500 focus:ring-blue-100"
+              }`}
             />
+
+            <div className="mt-2 flex items-center justify-between">
+              {errors.description ? (
+                <p className="text-sm text-red-600">{errors.description}</p>
+              ) : (
+                <p className="text-xs text-slate-400">
+                  Add useful details to remember.
+                </p>
+              )}
+
+              <span className="text-xs text-slate-400">
+                {todo.description.length}/500
+              </span>
+            </div>
           </div>
 
+          {/* Due Date */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Due Date
+            <label
+              htmlFor="dueDate"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Due Date *
             </label>
 
             <input
+              id="dueDate"
               type="date"
               name="dueDate"
+              min={minDate}
               value={todo.dueDate}
               onChange={handleChange}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-700 shadow-sm outline-none transition-all duration-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-200"
+              aria-invalid={!!errors.dueDate}
+              className={`w-full rounded-xl border bg-white px-4 py-3 text-slate-700 outline-none transition-all focus:ring-4 ${
+                errors.dueDate
+                  ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                  : "border-slate-300 focus:border-blue-500 focus:ring-blue-100"
+              }`}
             />
+
+            {errors.dueDate && (
+              <p className="mt-2 text-sm text-red-600">{errors.dueDate}</p>
+            )}
           </div>
 
-          <button
-            type="submit"
-            disabled={updating}
-            className="w-full rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 py-3 text-lg font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {updating ? "Updating..." : "Update Todo"}
-          </button>
+          {/* Buttons */}
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+            <button
+              type="submit"
+              disabled={updating}
+              className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-base font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {updating ? "Updating..." : "✓ Save Changes"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate("/all")}
+              disabled={updating}
+              className="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-60"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <p className="text-center text-xs text-slate-400">
+            * All fields are required.
+          </p>
         </form>
       </div>
-    </div>
+    </main>
   );
 };
 
